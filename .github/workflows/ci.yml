@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs on PRs and feature branches; main/develop runs queue (XFO-6022).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || !contains(fromJSON('["refs/heads/main","refs/heads/develop"]'), github.ref) }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
